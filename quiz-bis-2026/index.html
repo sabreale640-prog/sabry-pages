@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hyv-type" content="tool">
+<meta name="hyv-layout" content="document">
+<meta name="hyv-look" content="own">
+<meta name="color-scheme" content="light dark">
+<title>Business Communication Quiz: Final 3 bis 2026</title>
+<style>
+/* Layout: one reading column with one question on screen at a time, like a paper exam sheet.
+   Ink on warm paper, one teal accent for progress and the chosen path, green and red only for right and wrong. */
+:root {
+  --bg: #f4f2ed; --surface: #fffefb; --ink: #1d2024; --muted: #5b626c; --line: #d6d2c8;
+  --accent: #1f5c58; --accent-ink: #ffffff; --accent-soft: #e3efed;
+  --good: #1b6a3e; --good-bg: #e2f1e7; --on-good: #ffffff;
+  --bad: #9e2624; --bad-bg: #f8e2e1; --on-bad: #ffffff;
+  --track: #e2dfd7;
+  --font-text: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --font-display: ui-serif, Georgia, "Times New Roman", "Noto Naskh Arabic", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-hyv-theme="light"]) {
+    --bg: #131517; --surface: #1c2023; --ink: #ecebe6; --muted: #a6adb6; --line: #3a4046;
+    --accent: #7ccbc2; --accent-ink: #0d1a19; --accent-soft: #1d3634;
+    --good: #86d6a4; --good-bg: #1d3327; --on-good: #0d1a12;
+    --bad: #f29d9a; --bad-bg: #3a201f; --on-bad: #1f0d0c;
+    --track: #33393e;
+  }
+}
+:root[data-hyv-theme="dark"] {
+  --bg: #131517; --surface: #1c2023; --ink: #ecebe6; --muted: #a6adb6; --line: #3a4046;
+  --accent: #7ccbc2; --accent-ink: #0d1a19; --accent-soft: #1d3634;
+  --good: #86d6a4; --good-bg: #1d3327; --on-good: #0d1a12;
+  --bad: #f29d9a; --bad-bg: #3a201f; --on-bad: #1f0d0c;
+  --track: #33393e;
+}
+
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { font-size: clamp(16px, calc(15px + .2vw), 18px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); line-height: 1.5; }
+.wrap { max-width: 700px; margin: 0 auto; padding: 20px 16px 56px; }
+
+.eyebrow { margin: 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.15; margin: .35rem 0 .6rem; text-wrap: balance; }
+h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+p { margin: .5rem 0; }
+.lede { color: var(--muted); margin-bottom: 1.25rem; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.screen { margin-top: 4px; }
+.card.enter { animation: rise .25s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card.enter, .progress > i { animation: none; transition: none; } }
+
+.btn, .toggle {
+  font: inherit; font-weight: 600; min-height: 48px; padding: 10px 18px; border-radius: 10px;
+  border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  cursor: pointer; flex: 1 1 200px; text-align: center;
+}
+.btn.ghost, .toggle { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, .toggle:focus-visible, .opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; font-size: .92rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; margin: 10px 0 18px; }
+.progress > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
+.qnum { font-size: .88rem; color: var(--muted); margin: 0; }
+.stem { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.2rem, 1.05rem + .6vw, 1.5rem); line-height: 1.35; margin: .3rem 0 1rem; text-wrap: balance; }
+.stem:focus { outline: none; }
+
+.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 12px 14px;
+  font: inherit; font-size: 1rem; color: var(--ink); text-align: left;
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; }
+.opt .k { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.opt .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.opt .tag { flex: none; font-size: .8rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+.opt.right { border-color: var(--good); background: var(--good-bg); }
+.opt.right .k { border-color: var(--good); color: var(--good); }
+.opt.right .tag { background: var(--good); color: var(--on-good); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt.wrong .k { border-color: var(--bad); color: var(--bad); }
+.opt.wrong .tag { background: var(--bad); color: var(--on-bad); }
+.opt.dim { color: var(--muted); }
+
+.fb { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: .98rem; }
+.fb.right { background: var(--good-bg); color: var(--good); }
+.fb.wrong { background: var(--bad-bg); color: var(--bad); }
+.fb strong { font-weight: 700; }
+.hint { font-size: .88rem; color: var(--muted); margin: 12px 2px 0; }
+
+.score { font-family: var(--font-display); font-size: clamp(3rem, 2rem + 6vw, 5rem); line-height: 1; margin: .4rem 0; font-variant-numeric: tabular-nums; color: var(--accent); }
+.score .of { font-size: .4em; color: var(--muted); }
+.verdict { font-size: 1.1rem; }
+#review { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 6px; }
+.mistake { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.mistake:last-child { border-bottom: 0; }
+.mistake h3 { font-size: .95rem; margin: 0 0 4px; color: var(--muted); font-weight: 600; }
+.mistake .q { margin: 0 0 6px; font-weight: 500; }
+.mistake .you { margin: 0; color: var(--bad); }
+.mistake .ok { margin: 2px 0 0; color: var(--good); }
+.note { font-size: .92rem; color: var(--muted); margin-top: 16px; }
+.empty { color: var(--good); font-weight: 600; }
+
+@media (min-width: 640px) {
+  .wrap { padding-top: 32px; }
+  .card { padding: 26px; }
+}
+</style>
+</head>
+<body>
+<section id="gate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);color:var(--ink);font-family:var(--font-text)" dir="rtl">
+  <form id="gateForm" class="card" style="max-width:360px;width:100%;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;text-align:center">
+    <h1 style="font-size:1.3rem;margin:0 0 8px;font-family:var(--font-display)">اكتب الباسورد</h1>
+    <p style="margin:0 0 16px;color:var(--muted)">الصفحة دي محمية. اكتب الباسورد عشان تدخل.</p>
+    <input id="gatePw" type="password" inputmode="numeric" autocomplete="off" aria-label="الباسورد" style="width:100%;box-sizing:border-box;padding:12px;font-size:1.1rem;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+    <p id="gateErr" role="alert" style="color:var(--bad);min-height:1.4em;margin:10px 0" ></p>
+    <button class="btn" type="submit" style="width:100%">دخول</button>
+  </form>
+</section>
+<main class="wrap" id="app" hidden>
+  <header>
+    <p class="eyebrow">Business communication and customer relations</p>
+    <h1>Final 3 bis 2026 quiz</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <section id="start" class="card screen" aria-labelledby="start-h">
+    <h2 id="start-h">ابدأ الاختبار</h2>
+    <p>اختار إجابة لكل سؤال، وهتعرف على طول إذا كانت صح ولا غلط. آخر الاختبار هتشوف نتيجتك وتراجع الأخطاء.</p>
+    <div class="actions">
+      <button class="toggle" id="shuffleStart" type="button" aria-pressed="false">خلط الأسئلة: متوقف</button>
+      <button class="btn" id="startBtn" type="button">ابدأ</button>
+    </div>
+    <p class="note" id="skipNote"></p>
+    <p class="note">الصفحة دي مش بتحفظ حاجة. لو عملت تحديث للصفحة هتبدأ من الأول.</p>
+  </section>
+
+  <section id="quiz" class="screen" aria-label="الاختبار" hidden>
+    <div class="card" id="qcard">
+      <div class="meta">
+        <span id="counter"></span>
+        <span id="running"></span>
+      </div>
+      <div class="progress" role="progressbar" aria-label="التقدم في الاختبار" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+      <p class="qnum" id="qnum"></p>
+      <h2 class="stem" id="stem" tabindex="-1"></h2>
+      <ol class="opts" id="opts"></ol>
+      <div class="fb" id="fb" aria-live="polite" hidden></div>
+      <div class="actions">
+        <button class="btn ghost" id="endBtn" type="button">إنهاء الاختبار دلوقتي</button>
+        <button class="btn" id="nextBtn" type="button" disabled>السؤال التالي</button>
+      </div>
+    </div>
+    <p class="hint">على الكيبورد: اضغط 1 لـ 5 عشان تختار إجابة، وEnter عشان تروح للسؤال اللي بعده.</p>
+  </section>
+
+  <section id="result" class="card screen" aria-labelledby="res-h" hidden>
+    <p class="eyebrow" id="res-h">نتيجتك</p>
+    <p class="score"><span id="scoreNum">0</span><span class="of"> / <span id="scoreTotal">0</span></span></p>
+    <p class="verdict" id="verdict"></p>
+    <div class="actions">
+      <button class="btn ghost" id="reviewBtn" type="button">راجع الأخطاء (<span id="mistakeCount">0</span>)</button>
+      <button class="btn" id="restartBtn" type="button">ابدأ من جديد</button>
+      <button class="btn ghost" id="shuffleRestartBtn" type="button">ابدأ بترتيب عشوائي</button>
+    </div>
+    <div id="review" hidden>
+      <h2>الأخطاء</h2>
+      <div id="mistakes"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  function hash(s){var h=5381,g=52711;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h=((h*33)^c)>>>0;g=((g*31)+c*7)>>>0;}return h.toString(36)+"-"+g.toString(36);}
+  var OK = "yhwgaq-nwtabg";
+  var f = document.getElementById("gateForm"), pw = document.getElementById("gatePw");
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = pw.value.trim().replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); });
+    if (hash(v) === OK) {
+      document.getElementById("gate").hidden = true;
+      document.getElementById("gate").style.display = "none";
+      document.getElementById("app").hidden = false;
+    } else {
+      document.getElementById("gateErr").textContent = "الباسورد غلط، جرب تاني.";
+      pw.select();
+    }
+  });
+  pw.focus();
+})();
+</script>
+<script>
+var DATA = [{"n": 1, "q": "Internal customers indicate to:", "o": ["Government and the employees", "All answers are true", "The employees", "Suppliers", "Government"], "a": 2}, {"n": 2, "q": "The communication must be:", "o": ["All answers are true", "No true answer", "Unuseful", "Profitability", "Stock price"], "a": 1}, {"n": 3, "q": "Project information must be ______ to everyone involved by some methods using available technology.", "o": ["Connected", "Communicated", "All answers are true", "Unclear", "No true answer"], "a": 1}, {"n": 4, "q": "What does good communication create?", "o": ["Through written messages", "Poor teamwork", "Unclear job roles", "A team with shared goals", "A team with different goals"], "a": 3}, {"n": 5, "q": "People who own some shares in the organization are called:", "o": ["Unions", "No true answer", "Customers", "Shareholders", "Suppliers"], "a": 3}, {"n": 6, "q": "Why should managers stay in touch with customers?", "o": ["To understand their needs", "To increase production costs", "To reduce working hours", "To change business goals", "No true answer"], "a": 0}, {"n": 7, "q": "What helps build strong customer relationships?", "o": ["Higher product prices", "Excellent customer service", "More employee tasks", "No true answer", "Increase profits"], "a": 1}, {"n": 8, "q": "What does good customer communication lead to?", "o": ["No true answer", "Greater satisfaction and loyalty", "Lower sales and profits", "To reduce working hours", "More complaints and problems"], "a": 1}, {"n": 9, "q": "How can a business keep customers happy?", "o": ["By listening to their suggestions", "All answers are true", "By reducing their services", "No true answer", "By increasing prices"], "a": 0}, {"n": 10, "q": "The customer is:", "o": ["Not important", "No true answer", "External only", "Important", "All answers are true"], "a": 3}, {"n": 11, "q": "The nice words are:", "o": ["Not important", "Important", "Ugly", "No true answer", "All answers are true"], "a": 1}, {"n": 12, "q": "Why is customer communication important?", "o": ["To increase product prices", "To reduce product engagement", "To improve customer relationships", "To increase written messages", "To reduce product quality"], "a": 2}, {"n": 13, "q": "It's important to ______ effectively in any place to ensure that you achieve your goals.", "o": ["Communicate", "No true answer", "Speak", "Counter", "Discuss"], "a": 0}, {"n": 14, "q": "The pupil must be:", "o": ["No true answer", "Stupid", "All answers true", "Active", "Active and stupid"], "a": 3}, {"n": 15, "q": "How can people communicate in the digital age?", "o": ["Through office meetings", "Through written messages", "Through different methods", "Through phone calls", "Through one method"], "a": 2}, {"n": 16, "q": "English is:", "o": ["Not important", "Important and not important", "No true answer", "All answers true", "Important"], "a": 4}, {"n": 17, "q": "People who don't own the organization are called:", "o": ["Close channel", "No true answer", "Share", "Open channel", "Shareholders"], "a": 1}, {"n": 18, "q": "Why is customer satisfaction important?", "o": ["Reduce profits", "It builds positive relationships", "No true answer", "Reduce satisfaction and loyalty", "More complaints and problems"], "a": 1}, {"n": 19, "q": "People who do not own the organization and are not employed in it but have some interest in it are called:", "o": ["Inside stakeholders", "Manager", "No true answer", "Outside stakeholders", "All answers true"], "a": 3}, {"n": 20, "q": "What should a business do when customers are unhappy?", "o": ["Increase profits", "Ignore the complaints", "Discuss and solve the problem", "No true answer", "Ignore the feeling of customers"], "a": 2}, {"n": 21, "q": "The external resource approach indicators such as:", "o": ["all answers are false", "profitability and the environment", "stock price and profitability", "stock price and the environment"], "a": 2}, {"n": 22, "q": "People who have a direct claim on the organization are called:", "o": ["customers", "shareholders", "unions", "suppliers"], "a": 1}, {"n": 23, "q": "______ are people responsible for managing the organizational circumstances.", "o": ["managers", "customers", "stockholders", "workforce"], "a": 0}, {"n": 24, "q": "People who own the organization are called:", "o": ["unions", "suppliers", "shareholders", "customers"], "a": 2}, {"n": 25, "q": "Internal customers indicate to:", "o": ["all answers are true", "suppliers", "government", "the employees"], "a": 3}, {"n": 26, "q": "______ is one of the most important factors in a potential job.", "o": ["all answers are true", "no true answer", "flexibility", "negatively"], "a": 2}, {"n": 27, "q": "Micromanaging is:", "o": ["all answers are true", "no true answer", "trust", "not trust"], "a": 3}, {"n": 28, "q": "People who do not own the organization but work in it are also called:", "o": ["no true answer", "manager", "inside stakeholders", "outside stakeholders"], "a": 2}, {"n": 29, "q": "Offering promotions and bonuses can:", "o": ["all answers are true", "negative", "useless", "encourage employees"], "a": 3}, {"n": 30, "q": "You must make morale officer a______.", "o": ["all answers are true", "priority", "powerless", "negativity"], "a": 1}, {"n": 31, "q": "Using reward points for useful things can:", "o": ["all answers are true", "negative", "powerless", "encourage employees"], "a": 3}, {"n": 32, "q": "Who is responsible for all technical designs?", "o": ["the general public", "the head minister", "the technical leader", "the manager head"], "a": 2}, {"n": 33, "q": "Who is responsible for overall program costs and profitability?", "o": ["no true answer", "stakeholders", "project sponsor", "project manager"], "a": 3}, {"n": 34, "q": "______ are people responsible for managing the organizational circumstances.", "o": ["customers", "workforce", "stockholders", "managers"], "a": 3}, {"n": 35, "q": "You must correct any mistake:", "o": ["all answers are true", "no true answer", "privately", "in public"], "a": 2}, {"n": 36, "q": "Good business communication is:", "o": ["all answers are true", "simple and easily understood and complicated", "simple", "simple and easily understood"], "a": 3}, {"n": 37, "q": "Employees who aren't motivated to do great work can't ______.", "o": ["all answers are true", "no true answer", "do their best at work", "can't do their best at work"], "a": 3}, {"n": 38, "q": "You must set goals of:", "o": ["all answers are true", "one size", "all sizes", "negativity"], "a": 2}, {"n": 39, "q": "People who do not own the organization, are not employed in it, but do have some interest in it are called:", "o": ["no true answer", "manager", "inside stakeholders", "outside stakeholders"], "a": 3}, {"n": 40, "q": "It's important for project teams to ______ the communication requirements of the stakeholders.", "o": ["no true answer", "all answers true", "know", "limit"], "a": 2}, {"n": 41, "q": "Who is responsible for overall program costs and profitability?", "o": ["shareholders", "suppliers", "the project manager", "project sponsor"], "a": 2}, {"n": 42, "q": "You must set the tone for the workplace by being:", "o": ["all answers true", "no true answer", "negative", "positive"], "a": 3}, {"n": 43, "q": "Customers ______ be able to clearly explain the company policies.", "o": ["no true answer", "must", "shouldn't", "mustn't"], "a": 1}, {"n": 44, "q": "The team members might lack motivation because:", "o": ["all answers are true", "they feel unhappy with the benefits offered to them", "they feel unappreciated", "they feel bored"], "a": 0}, {"n": 46, "q": "goals mean", "o": ["what you are n.t trying to achieve", "what you are trying to achieve"], "a": 1}, {"n": 47, "q": "The cost of job stress to individuals can be…..", "o": ["Physical, psychological and behavioural", "No true answer", "psychological", "Physical"], "a": 0}, {"n": 48, "q": "the employees are", "o": ["external stakeholders", "internal stakeholders", "no true answer", "all answers true"], "a": 1}, {"n": 52, "q": "Why is “transparency and honesty” important when working with a team?", "o": ["To avoid conflicts", "To build trust", "To speed up work", "To reduce errors"], "a": 1}, {"n": 53, "q": "What should managers do to motivate employees to work hard?", "o": ["Set only big goals", "Provide constant rewards", "Set achievable goals", "Ignore small ideas"], "a": 2}, {"n": 54, "q": "How do small goals help employees?", "o": ["They make them feel frustrated", "They motivate them to achieve bigger goals", "They reduce work quality", "They prevent innovation"], "a": 1}, {"n": 59, "q": "“Implemented” means:", "o": ["put into action", "forgotten", "refused"], "a": 0}, {"n": 61, "q": "Using fancy tools and systems alone can ensure business success.", "o": ["True", "False"], "a": 1}, {"n": 62, "q": "Micromanaging builds trust among employees.", "o": ["True", "False"], "a": 1}, {"n": 63, "q": "Flexibility in the workplace is less important than salary for most working parents.", "o": ["True", "False"], "a": 1}, {"n": 64, "q": "Giving employees a noble purpose can increase their motivation.", "o": ["True", "False"], "a": 0}, {"n": 65, "q": "Testing new ideas can benefit both employees and the business.", "o": ["True", "False"], "a": 0}, {"n": 66, "q": "Employees should only have big goals to stay motivated.", "o": ["True", "False"], "a": 1}, {"n": 67, "q": "Transparency helps in building trust within the team.", "o": ["True", "False"], "a": 0}, {"n": 68, "q": "Achievable goals reduce employee motivation.", "o": ["True", "False"], "a": 1}, {"n": 69, "q": "Effective executives do not make a great many decisions. They concentrate on what is important.", "o": ["True", "False"], "a": 0}, {"n": 70, "q": "Government is one of the outside stakeholders.", "o": ["True", "False"], "a": 0}, {"n": 71, "q": "Quality is more important than quantity.", "o": ["True", "False"], "a": 0}, {"n": 72, "q": "Suppliers are the most important inside stakeholders.", "o": ["True", "False"], "a": 1}, {"n": 73, "q": "A decision is a choice made from available alternatives.", "o": ["True", "False"], "a": 0}, {"n": 74, "q": "Resistance to change is a valuable feedback tool.", "o": ["True", "False"], "a": 0}, {"n": 75, "q": "Formal and informal negotiations take a part in our life.", "o": ["True", "False"], "a": 0}, {"n": 76, "q": "Training is an important part of organizational change success.", "o": ["True", "False"], "a": 0}, {"n": 77, "q": "All stakeholders have same technologies capacities.", "o": ["True", "False"], "a": 1}, {"n": 78, "q": "Communication nowadays is in one format only.", "o": ["True", "False"], "a": 1}, {"n": 79, "q": "Poor performance = high performance.", "o": ["True", "False"], "a": 1}, {"n": 80, "q": "It isn't important to demonstrate strong leadership.", "o": ["True", "False"], "a": 1}, {"n": 81, "q": "To manage change in organizations you must plan carefully.", "o": ["True", "False"], "a": 0}, {"n": 82, "q": "There are two types of stakeholders: internal and external.", "o": ["True", "False"], "a": 0}, {"n": 83, "q": "Open doors with your employees = keep the lines of communication open between you and your employees.", "o": ["True", "False"], "a": 0}, {"n": 84, "q": "Resistance to change sometimes is a positive force.", "o": ["True", "False"], "a": 0}, {"n": 85, "q": "The technical leader is responsible for all the technical aspects of the project.", "o": ["True", "False"], "a": 0}, {"n": 86, "q": "Training for new jobs is important.", "o": ["True", "False"], "a": 0}, {"n": 87, "q": "A road map means helping your employees to understand the next steps for the organization.", "o": ["True", "False"], "a": 0}, {"n": 88, "q": "The project manager must have a clear understanding of the work to be able to communicate well with the employees.", "o": ["True", "False"], "a": 1}, {"n": 89, "q": "The plan of the organization defines the roles of persons involved in it.", "o": ["True", "False"], "a": 0}, {"n": 90, "q": "Classifying the problem is the second step of decision-making process.", "o": ["True", "False"], "a": 1}, {"n": 91, "q": "The project manager has more detailed communications than the project sponsor.", "o": ["True", "False"], "a": 0}, {"n": 92, "q": "In order to be effective, project information must be communicated to everyone involved by some method using available technology.", "o": ["True", "False"], "a": 0}, {"n": 93, "q": "Once a problem has been classified it is easy to be solved.", "o": ["True", "False"], "a": 1}, {"n": 94, "q": "A lack of communication in the organization would cause serious problems.", "o": ["True", "False"], "a": 0}, {"n": 95, "q": "When you are working with people, much of your time is spent in negotiation.", "o": ["True", "False"], "a": 0}, {"n": 96, "q": "To help you get your preparation right, here are eight factors to consider in advance; goals aren't one of them.", "o": ["True", "False"], "a": 1}, {"n": 97, "q": "The effective decision itself isn't based on the highest level of conceptual understanding.", "o": ["True", "False"], "a": 1}, {"n": 98, "q": "Communications management plan sets the communications framework for the project.", "o": ["True", "False"], "a": 0}, {"n": 99, "q": "You must ... for the exam.", "o": ["All answers true", "Study", "No true answer", "Eat"], "a": 1}, {"n": 100, "q": "\"Make a long story short\" means:", "o": ["It isn't complicated", "Tell something briefly", "No true answer", "Start over"], "a": 1}, {"n": 101, "q": "A decision tree is a map of the ... solution.", "o": ["Possible", "Impossible", "No true answer", "You must ignore"], "a": 0}, {"n": 102, "q": "\"That is the last straw\" means:", "o": ["My patience has run out", "Tell something briefly", "No true answer", "Things are not going well so far"], "a": 0}, {"n": 103, "q": "\"Miss the boat\" means:", "o": ["It is too late", "Tell something briefly", "No true answer", "Start over"], "a": 0}, {"n": 104, "q": "\"Spill the beans\" means:", "o": ["Give away a secret", "Go to sleep", "No true answer", "Start over"], "a": 0}, {"n": 105, "q": "\"It isn't rocket science\" means:", "o": ["It isn't complicated", "It isn't easy", "No true answer", "It is hard"], "a": 0}, {"n": 106, "q": "What percentage ……………of working parents consider flexibility the most important job factor?", "o": ["50%", "84%", "60%", "75%"], "a": 1}, {"n": 107, "q": "What should managers do when employees suggest new ideas?", "o": ["Ignore the ideas", "Support and encourage the ideas", "Keep the ideas secret", "Reject the ideas immediately"], "a": 1}, {"n": 108, "q": "Why is transparency and honesty important when working with a team?", "o": ["To avoid conflicts", "To build trust", "To speed up work", "To reduce errors"], "a": 1}, {"n": 109, "q": "What should managers do to motivate employees to work hard?", "o": ["Set only big goals", "Provide constant rewards", "Set achievable goals", "Ignore small ideas"], "a": 2}, {"n": 110, "q": "How do small goals help employees………….", "o": ["They make them feel frustrated", "They motivate them to achieve bigger goals", "They reduce work quality", "They prevent innovation"], "a": 1}, {"n": 111, "q": "What is suggested ………….as a way to compensate employees?", "o": ["Pay them just enough", "Pay them as much as possible", "Pay them less than competitors", "Only pay them bonuses"], "a": 1}, {"n": 112, "q": "Products are ...", "o": ["Goods and services", "Goods", "Input", "No true answer"], "a": 0}, {"n": 113, "q": "Project information must be ... to everyone involved by some methods using available technology.", "o": ["Connected", "Communicated", "Unclear", "No true answer"], "a": 1}, {"n": 114, "q": "Effective communication is a ... tool for any business owner.", "o": ["Vital", "Bad", "Good", "Sad"], "a": 0}, {"n": 115, "q": "It's important to ... effectively in negotiation to ensure that you achieve your goals.", "o": ["Connected", "Communicate", "Speak", "Discuss"], "a": 1}, {"n": 116, "q": "... are people who do not own the organization, are not employed by it, but do have some interest in it.", "o": ["Managers", "Inside stakeholders", "No true answer", "Outside stakeholders"], "a": 3}, {"n": 117, "q": "It's important for project teams to ... the requirements of the stakeholders.", "o": ["Limit", "Determine", "No true answer", "Define"], "a": 1}, {"n": 118, "q": "If any aspects of your work are unclear ...", "o": ["You must ignore", "You can ignore", "You must ask to have them explained", "No true answer"], "a": 2}, {"n": 119, "q": "\"Get out of hand\" means:", "o": ["All answers true", "No true answer", "Go to sleep", "Out of control"], "a": 3}, {"n": 120, "q": "When you support your team it is a ... action.", "o": ["Equal", "No true answer", "Negative", "Positive"], "a": 3}, {"n": 121, "q": "Sending your employees to leadership training is ...", "o": ["Equal", "No true answer", "Not important", "Important"], "a": 3}, {"n": 122, "q": "You must be ... that the positivity is visible in the communication.", "o": ["Sure and not sure", "Not sure", "No true answer", "Sure"], "a": 3}, {"n": 123, "q": "You must manage your time ...", "o": ["Reduced and increase", "Ignore the managing of your time", "No true answer", "Effectively"], "a": 3}, {"n": 124, "q": "The employees are ...", "o": ["All answers true", "External stakeholders", "Internal stakeholders", "No true answer"], "a": 2}, {"n": 125, "q": "The result of conversion process is ...", "o": ["Output", "Control", "Input", "Feedback"], "a": 0}, {"n": 126, "q": "... is responsible for overall program costs and profitability.", "o": ["The project manager", "Shareholders", "Suppliers", "Project sponsor"], "a": 0}, {"n": 127, "q": "... is responsible for funding of the project and its success.", "o": ["Project manager", "Shareholders", "Project sponsor", "Stakeholders"], "a": 2}, {"n": 128, "q": "Who is responsible for all technical designs?", "o": ["The manager head", "The head minister", "The general public", "The technical leader"], "a": 3}, {"n": 129, "q": "Customers ... be able to clearly explain the company policies.", "o": ["Must", "Mustn't", "No true answer", "Shouldn't"], "a": 0}, {"n": 130, "q": "The pupil must be ...", "o": ["Stupid", "All answers true", "Active", "No true answer"], "a": 2}, {"n": 131, "q": "Goals mean ...", "o": ["Sure and not sure", "What you aren't trying to achieve", "What you are trying to achieve", "No true answer"], "a": 2}, {"n": 132, "q": "People who do not own the organization and have the strongest claim on organizational resources ...", "o": ["Managers", "Inside stakeholders", "No stakeholders", "Outside stakeholders"], "a": 3}, {"n": 133, "q": "The kind of relation with the second person in negotiation ... important.", "o": ["Mustn't", "Isn't", "Is", "No true answer"], "a": 2}, {"n": 134, "q": "Employers and workers' organizations must work ...", "o": ["Illness", "No true answer", "Separately", "Together"], "a": 3}, {"n": 135, "q": "The resistance for organizational change ...", "o": ["Is bad and not bad", "Is all bad", "Is not all bad", "No true answer"], "a": 2}, {"n": 136, "q": "There are ... negotiations.", "o": ["Formal and informal", "Informal", "Formal", "No true answer"], "a": 0}, {"n": 137, "q": "Value creation takes place at ... stages.", "o": ["Four", "Three", "Two", "Five"], "a": 3}, {"n": 138, "q": "English is ...", "o": ["Not important", "No true answer", "Important", "All answers true"], "a": 2}, {"n": 139, "q": "... are people who have an interest, claim, or stake in the organization, in what it does, and how well it performs.", "o": ["Managers", "No true answer", "Shareholders", "Stakeholders"], "a": 3}, {"n": 140, "q": "The nice words are ...", "o": ["Not important", "No true answer", "Important", "All answers true"], "a": 2}, {"n": 141, "q": "The second year in your academy means ...", "o": ["4", "No true answer", "All answers true"], "a": 1}, {"n": 142, "q": "The ability of one organization to outperform others is called ...", "o": ["Organizational design", "None", "Contingency", "Competitive advantage"], "a": 3}, {"n": 143, "q": "\"Better late than never\" means:", "o": ["Not to come at all", "Better to arrive late than not arrive at all", "Better to arrive early than late", "No true answer"], "a": 1}, {"n": 144, "q": "Learning to use common idioms and expressions will make your English sound like a ...", "o": ["Odd accent", "Weird accent", "Native accent", "No true answer"], "a": 2}, {"n": 145, "q": "\"The early bird gets the worm\" means:", "o": ["Badness in early work", "Goodness in early work", "The early bird gets the worm", "No true answer"], "a": 1}, {"n": 146, "q": "The cost of job stress to individuals can be ...", "o": ["Physical, psychological and behavioural", "No true answer", "Psychological", "Physical"], "a": 0}, {"n": 147, "q": "The external resource approach indicators such as ...", "o": ["Stock price and profitability", "Stock price and the environment", "Profitability and the environment", "All answers are false"], "a": 0}, {"n": 148, "q": "... are people responsible for managing the organizational circumstances.", "o": ["Managers", "Workforce", "Profitability and the environment", "All answers are false"], "a": 0}, {"n": 149, "q": "People who have direct claim on organization are called ...", "o": ["Suppliers", "Customers", "Unions", "Stakeholders"], "a": 3}, {"n": 150, "q": "\"Good things come to those who wait\" means:", "o": ["Being patient is wrong", "When you are patient you won't gain", "When you are patient you will gain", "No true answer"], "a": 2}, {"n": 151, "q": "... are people responsible for performing the work.", "o": ["Stockholders", "Managers", "Workforce", "Customers"], "a": 2}, {"n": 152, "q": "People who don't own the organization and are not employed by it, but do have the strongest direct claim on the organization ...", "o": ["Inside stakeholders", "Outside stakeholders", "Shareholders", "No true answer"], "a": 1}, {"n": 153, "q": "Inside stakeholders include the following except ...", "o": ["Customers", "Workforce", "Stockholders", "Manager"], "a": 0}, {"n": 154, "q": "It's important to communicate ... in negotiations to ensure that you achieve your goals.", "o": ["Stakeholders", "Inside stakeholders", "Difference", "Effectively"], "a": 3}, {"n": 155, "q": "Managers are ...", "o": ["Inside stakeholders", "Outside stakeholders", "Suppliers", "No true answer"], "a": 0}, {"n": 156, "q": "\"Saving for a rainy day\" means:", "o": ["You must spend all your money", "You must save your money", "Saving money for later", "No true answer"], "a": 2}, {"n": 157, "q": "\"The ball is in your court\" means:", "o": ["It is your decision", "It isn't your business", "It's not your decision", "No true answer"], "a": 0}, {"n": 158, "q": "\"Live and learn\" means:", "o": ["You must make mistakes any time", "In all our lifetime we will make mistakes", "No mistakes in life", "No true answer"], "a": 1}, {"n": 159, "q": "Preparing information for negotiation is ...", "o": ["Not important", "Critical", "Useless", "No true answer"], "a": 1}, {"n": 160, "q": "Stress has cost to ...", "o": ["Organization", "Employees", "Organization and employees", "No true answer"], "a": 2}, {"n": 161, "q": "The most important part of preparation for negotiation is ...", "o": ["Practice", "Speak", "No true answer"], "a": 0}, {"n": 162, "q": "Negotiation principles are ...", "o": ["Must be ignored", "Not important", "Important", "No true answer"], "a": 2}, {"n": 163, "q": "Marking your goals carefully is ...", "o": ["One of the factors to get good negotiation", "Not important", "One of the factors to get bad negotiation", "No true answer"], "a": 0}, {"n": 164, "q": "Helping employees manage stress levels and maintain work-life balance can ...", "o": ["Efficiently reduce and increase stress", "Efficiently increase stress", "Efficiently reduce stress", "No true answer"], "a": 2}, {"n": 165, "q": "Stress types are ...", "o": ["Negative", "Positive", "Positive and negative", "No true answer"], "a": 2}, {"n": 166, "q": "Internal customers indicate to ...", "o": ["All answers true", "Suppliers", "Government", "The employees"], "a": 3}, {"n": 167, "q": "... is one of the most important factors in a potential job.", "o": ["All answers true", "No true answer", "Flexibility", "Negatively"], "a": 2}, {"n": 168, "q": "Micromanaging is ...", "o": ["All answers true", "No true answer", "Trust", "Not trust"], "a": 3}, {"n": 169, "q": "People who do not own the organization but work in it are also called ...", "o": ["No true answer", "Manager", "Inside stakeholders", "Outside stakeholders"], "a": 2}, {"n": 170, "q": "Offer promotions and bonuses to ...", "o": ["All answers true", "Negative", "Useless", "Encourage employees"], "a": 3}, {"n": 171, "q": "You must make oral offers a ...", "o": ["All answers true", "Priority", "Powerless", "Encourage employees"], "a": 1}, {"n": 172, "q": "People who own the organization are called ...", "o": ["Suppliers", "Customers", "Shareholders", "Unions"], "a": 2}, {"n": 173, "q": "Use reward points for useful things to ...", "o": ["All answers true", "Negative", "Encourage employees", "Powerless"], "a": 2}, {"n": 174, "q": "You must correct any mistake ...", "o": ["All answers true", "Privately", "No true answer", "In public"], "a": 1}, {"n": 175, "q": "Good business communication is ...", "o": ["All answers true", "Simple and easily understood", "Simple", "Simple and easily understood and complicated"], "a": 1}, {"n": 176, "q": "Employees who aren't motivated to do great work means they ...", "o": ["All answers true", "No true answer", "Do their best in work", "Cannot do their best in work"], "a": 3}, {"n": 177, "q": "You must set goals of ...", "o": ["All answers true", "One size", "All sizes", "Negativity"], "a": 2}, {"n": 178, "q": "It's important for project teams to ... the communication requirements of the stakeholders.", "o": ["No true answer", "All answers true", "Know", "Limit"], "a": 2}, {"n": 179, "q": "You must set the tone for the workplace by being ...", "o": ["No true answer", "All answers true", "Negative", "Positive"], "a": 3}, {"n": 180, "q": "The team members might lack motivation because ...", "o": ["All answers true", "They feel unhappy with the benefits offered to them", "They feel unappreciated", "They feel bored"], "a": 0}, {"n": 181, "q": "What does \"A bird in the hand is worth two in the bush\" mean?", "o": ["It's better to have something guaranteed than to risk losing it for something better", "You should never take what you already have", "It's better to have two things than one", "You should always trust your luck"], "a": 0}, {"n": 182, "q": "What does \"Break the ice\" mean?", "o": ["Make people feel more comfortable", "To end a friendship", "To destroy something valuable", "To make people angry"], "a": 0}, {"n": 183, "q": "What does \"Actions speak louder than words\" mean?", "o": ["What people say is more important than what they do", "People should explain their actions in detail", "What people do is more important than what they say", "Actions and words have the same importance"], "a": 2}, {"n": 184, "q": "What does \"Costs an arm and a leg\" mean?", "o": ["Free", "Very expensive", "Very cheap", "Affordable"], "a": 1}, {"n": 185, "q": "\"Don't cry over spilt milk\" suggests:", "o": ["Worry about what cannot be changed", "Complain about the future", "Avoid complaining about something that cannot be fixed", "Fix something that is broken"], "a": 2}, {"n": 186, "q": "What does \"Give someone the cold shoulder\" mean?", "o": ["Treat someone with kindness", "Ignore someone", "Offer help to someone", "Argue with someone"], "a": 1}, {"n": 187, "q": "\"Good things come to those who wait\" implies:", "o": ["Hard work is unnecessary", "Good outcomes result from patience", "You should act quickly", "Waiting leads to failure"], "a": 1}, {"n": 188, "q": "\"Ignorance is bliss\" means:", "o": ["Knowing less can sometimes be better", "Ignorance leads to success", "Knowledge is always useful", "Ignorance is dangerous"], "a": 0}, {"n": 189, "q": "What does \"Every dog has his day\" mean?", "o": ["Everyone gets a chance at least once", "Only certain people succeed", "Dogs are always lucky", "People should not waste opportunities"], "a": 0}, {"n": 190, "q": "What does \"You can catch more flies with honey than with vinegar\" mean?", "o": ["You'll get what you want by being nice", "Being mean is more effective", "Flies are attracted to vinegar", "You can force people to agree"], "a": 0}, {"n": 191, "q": "What does \"You can lead a horse to water, but you can't make him drink\" mean?", "o": ["You can always convince people", "Horses only drink when they're thirsty", "Forcing people is always the solution", "You can't force someone to make the right decision"], "a": 3}, {"n": 192, "q": "What does \"You can't make an omelet without breaking some eggs\" mean?", "o": ["Everything comes without effort", "There's always a cost to achieving something", "You should never take risks", "Always avoid breaking anything"], "a": 1}, {"n": 193, "q": "What does \"Weather the storm\" mean?", "o": ["Avoid all problems", "Go through something difficult and survive", "Focus only on good times", "Be safe in good weather"], "a": 1}, {"n": 194, "q": "What does \"It takes two to tango\" imply?", "o": ["Dancing alone is difficult", "Both parties are responsible for a situation", "Only one person can solve the problem", "Working together is impossible"], "a": 1}, {"n": 195, "q": "What does “Live and learn” mean?", "o": ["You never make mistakes", "You gain wisdom from experience", "Always follow others’ advice", "Learn from books only"], "a": 1}, {"n": 196, "q": "What does “The ball is in your court” mean?", "o": ["You should continue waiting for others", "It’s your turn to take action or make a decision", "The situation is out of your control", "You must play sports to succeed"], "a": 1}, {"n": 197, "q": "What is one of the \"costs\" of stress to the organization?", "o": ["Decreased productivity", "Increased worker motivation", "Decreased absenteeism", "Reduced turnover"], "a": 0}, {"n": 198, "q": "What can be a \"cost\" of job stress to individuals?", "o": ["Increased worker satisfaction", "Physical symptoms like dizziness and sweating", "Improved mental health", "Higher job performance"], "a": 1}, {"n": 199, "q": "Which of the following is a \"cost\" of stress for organizations?", "o": ["Increased conflicts", "Better morale", "More efficient operations", "Increased collaboration"], "a": 0}, {"n": 200, "q": "What is one of the major outcomes of work-related stress?", "o": ["Increased job promotions", "Lost working days", "Improved employee engagement", "Enhanced company culture"], "a": 1}, {"n": 201, "q": "Which of the following can help reduce staff turnover and prevent long-term problems?", "o": ["Ignoring employee stress", "Encouraging longer work hours", "Helping employees manage stress and maintain work-life balance", "Reducing job responsibilities"], "a": 2}, {"n": 202, "q": "What does work-life balance refer to?", "o": ["The balance between personal hobbies and work", "The balance between professional and social roles", "The balance between work and sleep", "The balance between salary and benefits"], "a": 1}, {"n": 203, "q": "What is eustress?", "o": ["Negative stress", "Positive stress", "Stress that causes burnout", "Stress caused by external factors only"], "a": 1}, {"n": 204, "q": "Which of the following is an example of eustress?", "o": ["Taking up an exciting project at work", "Feeling overwhelmed by too many responsibilities", "Suffering from chronic anxiety", "Experiencing exhaustion due to overwork"], "a": 0}, {"n": 205, "q": "What does eustress help with?", "o": ["Decreasing motivation", "Challenging an individual's abilities in a positive way", "Causing burnout", "Decreasing productivity"], "a": 1}, {"n": 206, "q": "What causes negative stress, or distress?", "o": ["Positive challenges", "Pressure and inability to cope", "Effective time management", "Supportive work environment"], "a": 1}, {"n": 207, "q": "What is a key aspect of managing yourself?", "o": ["Taking on all tasks without prioritizing", "Managing time effectively and setting priorities", "Avoiding setting goals", "Ignoring work overload"], "a": 1}, {"n": 208, "q": "What is the first step in decision-making?", "o": ["Identify alternatives", "Make the decision", "Evaluate alternatives", "Mark the problem"], "a": 3}, {"n": 209, "q": "What is the fourth step in decision-making?", "o": ["Make decision", "Evaluate alternatives", "Mark the problem", "Identify alternatives"], "a": 0}, {"n": 210, "q": "What does informal negotiation include?", "o": ["Signing legal contracts", "Convincing a client to accept a late delivery", "Formal agreements only", "Avoiding discussions"], "a": 1}, {"n": 211, "q": "What does negotiation involve?", "o": ["One person dictating solutions", "Ignoring the shared problem", "Two or more people finding an acceptable solution to a shared problem", "Avoiding teamwork"], "a": 2}, {"n": 212, "q": "What should negotiators think about before negotiation begins?", "o": ["The best and worst outcomes", "How to control others", "Only the best outcome", "How to avoid participation"], "a": 0}, {"n": 213, "q": "What is one key point for successful negotiation?", "o": ["Negotiating once and forgetting the process", "Building value and being articulate", "Focusing only on personal gains", "Ignoring timelines"], "a": 1}, {"n": 214, "q": "Which point is NOT a characteristic of successful negotiation?", "o": ["Thinking positively", "Being articulate and building value", "Focusing only on personal gain", "Preparation and practice"], "a": 2}, {"n": 215, "q": "How should negotiators think about outcomes before starting?", "o": ["Think only about the best outcome", "Think only about the worst outcome", "Think about both the best and worst outcomes", "Avoid thinking about any outcomes"], "a": 2}, {"n": 216, "q": "What factors contribute to our style?", "o": ["Genetics and professional experience", "National culture and education", "Social background and response to others", "All of the above"], "a": 3}, {"n": 217, "q": "How can you recognize your own style?", "o": ["By observing others", "By looking inside yourself and understanding how others perceive you", "By following trends", "By avoiding self-reflection"], "a": 1}, {"n": 218, "q": "What percentage of fit do most people have with one style?", "o": ["20-40%", "40-60%", "60-80%", "80-100%"], "a": 2}, {"n": 219, "q": "Which of the following is NOT a key skill for a good negotiator?", "o": ["Good listening skills", "Good ability to read body language", "Strong leadership skills", "Good communicating skills"], "a": 2}, {"n": 220, "q": "Which of the following is NOT part of the five points for successful negotiation?", "o": ["Keep it friendly", "Be confident", "Focus on winning every argument", "Negotiate in smaller chunks of time and issues"], "a": 2}, {"n": 221, "q": "Which of the following can cause a lack of motivation among employees?", "o": ["Feeling unappreciated", "Bored with responsibilities", "Unhappy with benefits", "All of the above"], "a": 3}, {"n": 222, "q": "What is the benefit of making a game out of work and offering rewards?", "o": ["Decreasing employee productivity", "Improving employee engagement and motivation", "Reducing working hours", "Saving money for the company"], "a": 1}, {"n": 223, "q": "What is NOT an example of trust in the workplace?", "o": ["Micromanaging employees", "Allowing employees to work in their own style", "Giving feedback without redoing their work", "Letting their decisions stand when possible"], "a": 0}, {"n": 224, "q": "How can a boss positively influence workplace tone?", "o": ["Being a grump", "Leading with a positive attitude", "Avoiding flexibility in work schedules", "Correcting employees constantly"], "a": 1}, {"n": 225, "q": "What should employers allow to increase employee satisfaction?", "o": ["Only traditional office hours", "Flexibility in where, how, and when employees work", "Strict supervision", "More meetings"], "a": 1}, {"n": 226, "q": "What is important for employees to know about their work?", "o": ["The amount of money they will make", "The purpose of their work and its value", "The specific hours they need to work", "Who their colleagues are"], "a": 1}, {"n": 229, "q": "\"How the boss leads, the rest will follow\" means:", "o": ["Act like the boss and be positive", "No true answer", "Be positive", "Act like the boss"], "a": 0}, {"n": 230, "q": "English expressions are ...", "o": ["All answers true", "No true answer", "Make not your English more native", "Make your English more native"], "a": 3}, {"n": 231, "q": "\"So far so good\" means:", "o": ["Things are not going well so far", "No true answer", "Tell something briefly", "Things are going well so far"], "a": 3}, {"n": 232, "q": "\"The devil is in the details\" means:", "o": ["It is hard", "No true answer", "Distance is important; try not to be closer", "Try to be closer"], "a": 2}, {"n": 233, "q": "\"It is a piece of cake\" means:", "o": ["It is easy", "No true answer", "It isn't easy", "Very expensive"], "a": 0}, {"n": 234, "q": "\"Diversity in work\" means:", "o": ["The same qualifications and nationalities", "Different religions, different qualifications and different nationalities", "The same religions", "No true answer"], "a": 1}, {"n": 235, "q": "\"Your guess is as good as mine\" means:", "o": ["Things are not going well so far", "No true answer", "I have no idea", "My patience has run out"], "a": 2}, {"n": 236, "q": "\"Don't put all your eggs in one basket\" means:", "o": ["When you put all your money in one thing it's risky", "Don't buy anything", "Buy the same things with all your money", "No true answer"], "a": 0}, {"n": 237, "q": "English idioms, proverbs, and expressions are an ... part of everyday English.", "o": ["Lazy", "Unimportant", "Important", "No true answer"], "a": 2}, {"n": 238, "q": "Creating meaningful jobs: stress is when people are committed to their work ...", "o": ["Reduced and increase", "No true answer", "Increase", "Reduced"], "a": 3}, {"n": 239, "q": "Converting a decision into action requires ... questions.", "o": ["All answers true", "No true answer", "Ignoring", "Answering"], "a": 3}, {"n": 240, "q": "... are people responsible for coordinating organizational resources.", "o": ["Customers", "Workforce", "Stockholders", "Manager"], "a": 3}];
+var SKIPPED = [{"n": 45, "q": "this person is responsible for the funding of the project and responsible for its success", "o": ["manager", "project sponsor", "work force", "stake holders"], "reason": "no marked answer"}, {"n": 49, "q": "when you support your team it is a..... action", "o": ["positive", "negative", "no true answer", "equal"], "reason": "no marked answer"}, {"n": 50, "q": "Helping employees manage stress levels and maintain worklife balance can", "o": ["no true answer", "Efficiently reduce stress", "Efficiently increase stress", "Efficiently reduce and increase stress"], "reason": "no marked answer"}, {"n": 51, "q": "you must manage your time", "o": ["no true answer", "ignore the managing your time", "effectively", "reduced and increase"], "reason": "no marked answer"}, {"n": 55, "q": "What may displeased customers share with others?", "o": ["Their bad experience", "The company’s accounts", "Employees’ salaries"], "reason": "no marked answer"}, {"n": 56, "q": "Clear communication helps build customer ______.", "o": ["relationships", "debts", "products"], "reason": "no marked answer"}, {"n": 57, "q": ".............. are people responsible for coordinating organizational resources.", "o": ["customers", "workforce", "stockholders", "Manager"], "reason": "no marked answer"}, {"n": 58, "q": "Customers…….be able to clearly explain the company policies", "o": ["Must", "must not", "should not", "true answer"], "reason": "no marked answer"}, {"n": 60, "q": "Effective communication is a ____ tool for any business owner.", "o": ["vital", "bad", "good", "sad"], "reason": "no marked answer"}, {"n": 227, "q": "What should managers do when employees come up with new ideas?", "o": ["Ignore them", "Only discuss the ideas but not take action", "Support and encourage the ideas, and sometimes implement them", "Discourage the ideas to maintain control"], "reason": "no marked answer"}, {"n": 228, "q": "Helping employee’s mange stress levels and maintain worklife balance can", "o": ["no true answer", "Efficiently reduce stress", "Efficiently increase stress", "Efficiently reduce and increase stress"], "reason": "no marked answer"}, {"n": 241, "q": "The second year in your academy is", "o": ["4", "2", "No true answer", "All answer is correct"], "reason": "no marked answer"}];
+
+var state = { order: [], i: 0, score: 0, wrong: [], shuffle: false, answered: false, chosen: -1 };
+var N = DATA.length;
+
+function $(id) { return document.getElementById(id); }
+
+function shuffleArr(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function showScreen(id) {
+  ['start', 'quiz', 'result'].forEach(function (s) { $(s).hidden = (s !== id); });
+  window.scrollTo(0, 0);
+}
+
+function setShuffleLabel() {
+  var label = state.shuffle ? 'خلط الأسئلة: مفعّل' : 'خلط الأسئلة: متوقف';
+  $('shuffleStart').textContent = label;
+  $('shuffleStart').setAttribute('aria-pressed', state.shuffle ? 'true' : 'false');
+}
+
+function startQuiz() {
+  state.order = DATA.map(function (_, k) { return k; });
+  if (state.shuffle) shuffleArr(state.order);
+  state.i = 0; state.score = 0; state.wrong = []; state.answered = false;
+  showScreen('quiz');
+  render();
+}
+
+function render() {
+  var item = DATA[state.order[state.i]];
+  state.answered = false; state.chosen = -1;
+
+  $('counter').textContent = 'السؤال ' + (state.i + 1) + ' من ' + N;
+  $('running').textContent = 'إجابات صح: ' + state.score;
+  $('qnum').textContent = 'رقم السؤال في الملف: ' + item.n;
+  var pct = Math.round(state.i / N * 100);
+  $('bar').style.width = pct + '%';
+  $('qcard').parentNode.querySelector('.progress').setAttribute('aria-valuenow', String(pct));
+
+  var stem = $('stem');
+  stem.textContent = item.q;
+
+  var ol = $('opts');
+  ol.innerHTML = '';
+  item.o.forEach(function (text, idx) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.setAttribute('data-idx', String(idx));
+    var k = document.createElement('span');
+    k.className = 'k';
+    k.setAttribute('aria-hidden', 'true');
+    k.textContent = String.fromCharCode(65 + idx);
+    var t = document.createElement('span');
+    t.className = 't';
+    t.textContent = text;
+    b.appendChild(k);
+    b.appendChild(t);
+    b.addEventListener('click', function () { answer(idx); });
+    li.appendChild(b);
+    ol.appendChild(li);
+  });
+
+  var fb = $('fb');
+  fb.hidden = true; fb.className = 'fb'; fb.textContent = '';
+  var next = $('nextBtn');
+  next.disabled = true;
+  next.textContent = (state.i === N - 1) ? 'شوف النتيجة' : 'السؤال التالي';
+
+  var card = $('qcard');
+  card.classList.remove('enter');
+  void card.offsetWidth;
+  card.classList.add('enter');
+
+  stem.focus({ preventScroll: true });
+}
+
+function answer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  state.chosen = idx;
+  var item = DATA[state.order[state.i]];
+  var right = (idx === item.a);
+  var buttons = $('opts').querySelectorAll('button.opt');
+
+  buttons.forEach(function (b, j) {
+    b.disabled = true;
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    if (j === item.a) {
+      b.classList.add('right');
+      tag.textContent = (j === idx) ? 'صح' : 'الإجابة الصح';
+      b.appendChild(tag);
+    } else if (j === idx) {
+      b.classList.add('wrong');
+      tag.textContent = 'غلط';
+      b.appendChild(tag);
+    } else {
+      b.classList.add('dim');
+    }
+  });
+
+  var fb = $('fb');
+  fb.hidden = false;
+  fb.textContent = '';
+  if (right) {
+    state.score++;
+    fb.className = 'fb right';
+    fb.textContent = 'إجابة صح. برافو.';
+  } else {
+    state.wrong.push({ k: state.order[state.i], chosen: idx });
+    fb.className = 'fb wrong';
+    var s1 = document.createElement('span');
+    s1.textContent = 'إجابة غلط. ';
+    var s2 = document.createElement('strong');
+    s2.textContent = 'الإجابة الصح: ' + item.o[item.a];
+    fb.appendChild(s1);
+    fb.appendChild(s2);
+  }
+  $('running').textContent = 'إجابات صح: ' + state.score;
+  $('nextBtn').disabled = false;
+  $('nextBtn').focus({ preventScroll: true });
+}
+
+function nextQuestion() {
+  if (!state.answered) return;
+  if (state.i === N - 1) { finish(state.i + 1); return; }
+  state.i++;
+  render();
+}
+
+function finish(total) {
+  var score = state.score;
+  var pct = total ? Math.round(score / total * 100) : 0;
+  $('scoreNum').textContent = String(score);
+  $('scoreTotal').textContent = String(total);
+  var verdict;
+  if (pct >= 85) verdict = 'ممتاز. أنت فاهم المادة كويس.';
+  else if (pct >= 70) verdict = 'كويس جدا. راجع الأخطاء وهتبقى أحسن.';
+  else if (pct >= 50) verdict = 'مقبول. راجع الأخطاء كويس.';
+  else verdict = 'محتاج تراجع المادة تاني وتعيد الاختبار.';
+  if (total < N) verdict = 'وقفت قبل ما تخلص. ' + verdict;
+  $('verdict').textContent = verdict + ' (' + pct + '%)';
+  $('mistakeCount').textContent = String(state.wrong.length);
+  $('review').hidden = true;
+  buildReview();
+  showScreen('result');
+  $('res-h').focus && $('res-h').setAttribute('tabindex', '-1');
+  $('res-h').focus({ preventScroll: true });
+}
+
+function buildReview() {
+  var box = $('mistakes');
+  box.innerHTML = '';
+  if (state.wrong.length === 0) {
+    var p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'ما فيش أخطاء. برافو.';
+    box.appendChild(p);
+    return;
+  }
+  state.wrong.forEach(function (w) {
+    var item = DATA[w.k];
+    var d = document.createElement('div');
+    d.className = 'mistake';
+    var h = document.createElement('h3');
+    h.textContent = 'سؤال ' + item.n + ' في الملف';
+    var q = document.createElement('p');
+    q.className = 'q';
+    q.textContent = item.q;
+    var you = document.createElement('p');
+    you.className = 'you';
+    you.textContent = 'إجابتك: ' + item.o[w.chosen];
+    var ok = document.createElement('p');
+    ok.className = 'ok';
+    ok.textContent = 'الإجابة الصح: ' + item.o[item.a];
+    d.appendChild(h); d.appendChild(q); d.appendChild(you); d.appendChild(ok);
+    box.appendChild(d);
+  });
+}
+
+$('startBtn').addEventListener('click', startQuiz);
+$('shuffleStart').addEventListener('click', function () {
+  state.shuffle = !state.shuffle;
+  setShuffleLabel();
+});
+$('nextBtn').addEventListener('click', nextQuestion);
+$('endBtn').addEventListener('click', function () {
+  var total = state.i + (state.answered ? 1 : 0);
+  if (total === 0) { showScreen('start'); return; }
+  finish(total);
+});
+$('restartBtn').addEventListener('click', startQuiz);
+$('shuffleRestartBtn').addEventListener('click', function () {
+  state.shuffle = true;
+  setShuffleLabel();
+  startQuiz();
+});
+$('reviewBtn').addEventListener('click', function () {
+  var r = $('review');
+  r.hidden = !r.hidden;
+  this.setAttribute('aria-expanded', r.hidden ? 'false' : 'true');
+  if (!r.hidden) r.scrollIntoView({ block: 'start' });
+});
+
+document.addEventListener('keydown', function (e) {
+  if ($('quiz').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+  var n = parseInt(e.key, 10);
+  if (!state.answered && n >= 1 && n <= DATA[state.order[state.i]].o.length) {
+    answer(n - 1);
+  } else if (state.answered && e.key === 'Enter') {
+    nextQuestion();
+  }
+});
+
+(function init() {
+  $('lede').textContent = N + ' سؤال من ملف الامتحان. الاختبار بيعرض سؤال واحد في كل مرة.';
+  var nums = SKIPPED.map(function (s) { return s.n; });
+  $('skipNote').textContent = 'اتشالت ' + nums.length + ' أسئلة من الاختبار لأن الملف مش بيوضح الإجابة الصح فيهم: ' + nums.join('، ') + '.';
+  setShuffleLabel();
+})();
+</script>
+</body>
+</html>
